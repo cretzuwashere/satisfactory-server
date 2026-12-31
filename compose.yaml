@@ -1,0 +1,50 @@
+name: satisfactory-server
+
+services:
+  satisfactory:
+    # Version of the wrapper image; the game itself is updated from Steam at every start.
+    image: robtme/satisfactory-server:v1.10.0
+    container_name: satisfactory-server
+    hostname: satisfactory-server
+    restart: unless-stopped
+    # Give the game time to shut down cleanly (Docker's default is only 10s).
+    stop_grace_period: 2m
+    mem_limit: "${MEM_LIMIT:-0}"
+    ports:
+      # The game needs the same port number inside and outside the container.
+      - "${GAME_PORT:-7777}:${GAME_PORT:-7777}/tcp"
+      - "${GAME_PORT:-7777}:${GAME_PORT:-7777}/udp"
+      - "${MESSAGING_PORT:-8888}:${MESSAGING_PORT:-8888}/tcp"
+    environment:
+      SERVERGAMEPORT: "${GAME_PORT:-7777}"
+      SERVERMESSAGINGPORT: "${MESSAGING_PORT:-8888}"
+
+      # First start only: the server claims itself if an admin password is set
+      SERVERADMINPASSWORD: "${SERVERADMINPASSWORD:-}"
+      SERVERNAME: "${SERVERNAME:-Satisfactory Server}"
+      SERVERPASSWORD: "${SERVERPASSWORD:-}"
+
+      # Game
+      MAXPLAYERS: "${MAXPLAYERS:-4}"
+      AUTOSAVENUM: "${AUTOSAVENUM:-5}"
+      BACKUPLIMIT: "${BACKUPLIMIT:-10}"
+      STEAMBETA: "${STEAMBETA:-false}"
+      SKIPUPDATE: "${SKIPUPDATE:-false}"
+
+      # Host
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      VMOVERRIDE: "${VMOVERRIDE:-false}"
+    volumes:
+      - ./data:/config
+    # The test itself comes from the image; the first start also downloads the game.
+    healthcheck:
+      interval: 30s
+      timeout: 30s
+      retries: 3
+      start_period: 30m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

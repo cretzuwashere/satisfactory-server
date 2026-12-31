@@ -1,0 +1,9 @@
+# Server runtime data (game files, saves, backups, logs) - generated on first start
+/data/
+
+# Local config: holds the passwords, never commit it. Template: .env.example
+.env
+
+# OS noise
+.DS_Store
+Thumbs.db
